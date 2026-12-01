@@ -1,6 +1,7 @@
 {
   "$schema": "https://schema.railpack.com",
   "deploy": {
-    "aptPackages": ["...", "libreoffice-calc", "fonts-dejavu-core"]
+    "startCommand": "./out",
+    "aptPackages": ["libreoffice-calc", "fonts-dejavu-core"]
   }
 }
