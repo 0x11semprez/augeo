@@ -72,16 +72,16 @@ func GenerateXLSX(d devis.Devis, templatePath, outPath string) error {
 		return err
 	}
 
-	if err := adaptImportantFields(f, d); err != nil {
-		return err
-	}
-	if err := adaptSecondaryFields(f); err != nil {
-		return err
-	}
 	if err := repositionCodeHeader(f); err != nil {
 		return err
 	}
 	if err := preparePrestationsLayout(f); err != nil {
+		return err
+	}
+	if err := adaptImportantFields(f, d); err != nil {
+		return err
+	}
+	if err := adaptSecondaryFields(f); err != nil {
 		return err
 	}
 
@@ -111,8 +111,12 @@ func GenerateXLSX(d devis.Devis, templatePath, outPath string) error {
 		return err
 	}
 
-	if err := f.SetPageLayout(SheetName, &excelize.PageLayoutOptions{AdjustTo: &printScale}); err != nil {
-		return fmt.Errorf("setting print scale: %w", err)
+	a4 := 9
+	if err := f.SetPageLayout(SheetName, &excelize.PageLayoutOptions{
+		AdjustTo: &printScale,
+		Size:     &a4,
+	}); err != nil {
+		return fmt.Errorf("setting print layout: %w", err)
 	}
 
 	if err := f.SaveAs(outPath); err != nil {
@@ -193,7 +197,7 @@ func adaptImportantFields(f *excelize.File, d devis.Devis) error {
 		if err != nil {
 			return err
 		}
-		charsPerLine, err := approxCharsPerLine(f, field.startCol, field.endCol, field.fontSize)
+		charsPerLine, err := approxCharsPerLine(f, field.startCol, field.endCol, field.fontSize, field.bold)
 		if err != nil {
 			return err
 		}
@@ -272,7 +276,7 @@ func adaptSecondaryFields(f *excelize.File) error {
 		if err != nil {
 			return err
 		}
-		charsPerLine, err := approxCharsPerLine(f, field.startCol, field.endCol, fontSize)
+		charsPerLine, err := approxCharsPerLine(f, field.startCol, field.endCol, fontSize, false)
 		if err != nil {
 			return err
 		}
@@ -331,7 +335,7 @@ func enableWrap(f *excelize.File, cell string) (float64, error) {
 // that range. This ties the line-wrap decision to the real case size instead
 // of a fixed character count, so it keeps working if the template's columns
 // are ever resized.
-func approxCharsPerLine(f *excelize.File, startCol, endCol string, fontSize float64) (float64, error) {
+func approxCharsPerLine(f *excelize.File, startCol, endCol string, fontSize float64, bold bool) (float64, error) {
 	startIdx, err := excelize.ColumnNameToNumber(startCol)
 	if err != nil {
 		return 0, err
@@ -359,8 +363,11 @@ func approxCharsPerLine(f *excelize.File, startCol, endCol string, fontSize floa
 	// larger font take up proportionally more horizontal space, so scale the
 	// usable character count down accordingly.
 	const referenceFontSize = 11.0
-	const boldWidthFactor = 0.85
-	chars := totalWidth * (referenceFontSize / fontSize) * boldWidthFactor
+	widthFactor := 1.0
+	if bold {
+		widthFactor = 0.85
+	}
+	chars := totalWidth * (referenceFontSize / fontSize) * widthFactor
 	if chars < 1 {
 		chars = 1
 	}
@@ -629,7 +636,7 @@ func fillMentions(f *excelize.File, d devis.Devis) error {
 		return err
 	}
 
-	charsPerLine, err := approxCharsPerLine(f, "A", "H", mentionsFontSize)
+	charsPerLine, err := approxCharsPerLine(f, "A", "H", mentionsFontSize, true)
 	if err != nil {
 		return err
 	}
