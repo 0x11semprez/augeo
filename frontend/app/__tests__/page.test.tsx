@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "../page";
 
 vi.mock("next/image", () => ({
-  default: (props: Record<string, unknown>) => {
-    const { priority, ...rest } = props;
+  default: ({ priority, ...rest }: Record<string, unknown>) => {
+    void priority;
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
     return <img {...rest} />;
   },
 }));
@@ -26,7 +27,6 @@ vi.mock("../lib/download", () => ({
   downloadBlob: vi.fn(),
 }));
 
-import { fetchDevisPdf } from "../lib/api";
 
 beforeEach(() => {
   vi.clearAllMocks();
