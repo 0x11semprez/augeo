@@ -2,6 +2,23 @@ import { apiUrl } from "./constants";
 import { formatFrenchDate, formatFrenchTime, todayFR } from "./format";
 import type { FormData, Operateur, Prestation } from "./types";
 
+export interface DevisRecord {
+  id: string;
+  nom: string;
+  prenom: string;
+  civilite: string;
+  operateur: string;
+  villeDeces: string;
+  codePostal: string;
+  montant: number;
+  createdAt: string;
+}
+
+export interface DevisListResponse {
+  data: DevisRecord[];
+  total: number;
+}
+
 export async function fetchPrestations(): Promise<Prestation[]> {
   const response = await fetch(`${apiUrl}/api/prestations`);
   if (!response.ok) throw new Error("prestations");
@@ -48,4 +65,26 @@ export async function fetchDevisPdf(
     throw new Error(payload?.error ?? "La génération du devis a échoué.");
   }
   return response.blob();
+}
+
+export async function fetchDevisList(
+  limit = 50,
+  offset = 0,
+): Promise<DevisListResponse> {
+  const response = await fetch(
+    `${apiUrl}/api/devis?limit=${limit}&offset=${offset}`,
+  );
+  if (!response.ok) throw new Error("Impossible de charger l'historique.");
+  return response.json();
+}
+
+export async function deleteDevis(id: string): Promise<void> {
+  const response = await fetch(`${apiUrl}/api/devis/${id}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) throw new Error("Impossible de supprimer le devis.");
+}
+
+export function getDevisPdfUrl(id: string): string {
+  return `${apiUrl}/api/devis/${id}`;
 }

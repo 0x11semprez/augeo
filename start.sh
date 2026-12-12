@@ -2,7 +2,8 @@
 set -e
 
 # Start Go API in the background
-./devis-api -addr :8080 -template ./template/devis_template.xlsx -operateurs ./data/operateurs.xlsx -workdir ./tmp &
+mkdir -p ./data/devis
+./devis-api -addr :8080 -template ./template/devis_template.xlsx -operateurs ./data/operateurs.xlsx -workdir ./tmp -datadir ./data/devis -db ./data/devis.db &
 
 # Start Next.js standalone server in the background
 cd frontend

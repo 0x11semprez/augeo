@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { DefuntSection } from "./components/devis/DefuntSection";
 import { InitialesSection } from "./components/devis/InitialesSection";
@@ -88,6 +89,13 @@ export default function Home() {
           height={62}
           priority
         />
+        <Link
+          href="/historique"
+          className="secondary-button"
+          style={{ marginLeft: "auto" }}
+        >
+          Historique
+        </Link>
       </header>
       <section className="workspace" id="nouveau-devis">
         <div className="content">

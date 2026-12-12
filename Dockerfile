@@ -1,5 +1,5 @@
 # ── Stage 1: Build Go API ─────────────────────────────────────────────
-FROM golang:1.22-bookworm AS go-builder
+FROM golang:1.26-bookworm AS go-builder
 
 WORKDIR /build
 COPY devis-api/go.mod devis-api/go.sum ./
@@ -36,7 +36,7 @@ WORKDIR /app
 COPY --from=go-builder /devis-api ./devis-api
 COPY devis-api/template/ ./template/
 COPY devis-api/data/ ./data/
-RUN mkdir -p ./tmp
+RUN mkdir -p ./tmp ./data/devis
 
 # Next.js standalone output
 COPY --from=next-builder /build/.next/standalone ./frontend/
