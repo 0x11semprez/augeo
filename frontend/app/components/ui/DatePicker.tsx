@@ -84,8 +84,10 @@ export function DatePicker({
   /** Returns "" when `parsed` satisfies min/max, otherwise the message to show. */
   const validityMessage = (parsed: string) => {
     if (!parsed) return "Date invalide.";
-    if (min && parsed < min) return minMessage ?? "Cette date est trop ancienne.";
-    if (max && parsed > max) return maxMessage ?? "Cette date est trop récente.";
+    if (min && parsed < min)
+      return minMessage ?? "Cette date est trop ancienne.";
+    if (max && parsed > max)
+      return maxMessage ?? "Cette date est trop récente.";
     return "";
   };
 
@@ -200,7 +202,9 @@ export function DatePicker({
           <div className="date-picker-days">
             {days.map(({ date, inMonth }) => {
               const iso = toISODate(date);
-              const disabled = Boolean((min && iso < min) || (max && iso > max));
+              const disabled = Boolean(
+                (min && iso < min) || (max && iso > max),
+              );
               const classNames = [
                 !inMonth && "outside",
                 iso === value && "selected",

@@ -1,9 +1,5 @@
 import { apiUrl } from "./constants";
-import {
-  formatFrenchDate,
-  formatFrenchTime,
-  todayFR,
-} from "./format";
+import { formatFrenchDate, formatFrenchTime, todayFR } from "./format";
 import type { FormData, Operateur, Prestation } from "./types";
 
 export async function fetchPrestations(): Promise<Prestation[]> {
@@ -19,9 +15,7 @@ export async function fetchOperateurs(): Promise<Operateur[]> {
 }
 
 export async function fetchVilles(codePostal: string): Promise<string[]> {
-  const response = await fetch(
-    `${apiUrl}/api/villes?codePostal=${codePostal}`,
-  );
+  const response = await fetch(`${apiUrl}/api/villes?codePostal=${codePostal}`);
   return response.ok ? response.json() : [];
 }
 
