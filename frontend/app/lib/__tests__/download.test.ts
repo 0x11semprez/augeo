@@ -11,19 +11,16 @@ describe("downloadBlob", () => {
   beforeEach(() => {
     clickSpy = vi.fn();
     removeSpy = vi.fn();
-    vi.spyOn(document, "createElement").mockReturnValue({
-      set href(v: string) {
-        this._href = v;
-      },
-      get href() {
-        return this._href ?? "";
-      },
-      _href: "",
+    const anchor: Record<string, unknown> = {
+      href: "",
       download: "",
       rel: "",
       click: clickSpy,
       remove: removeSpy,
-    } as unknown as HTMLAnchorElement);
+    };
+    vi.spyOn(document, "createElement").mockReturnValue(
+      anchor as unknown as HTMLAnchorElement,
+    );
     appendChildSpy = vi
       .spyOn(document.body, "appendChild")
       .mockImplementation((node) => node);
