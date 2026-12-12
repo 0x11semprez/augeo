@@ -1,7 +1,7 @@
 import type { FormData } from "./types";
 
 export const apiUrl =
-  process.env.NEXT_PUBLIC_DEVIS_API_URL ?? "http://localhost:8080";
+  process.env.NEXT_PUBLIC_DEVIS_API_URL ?? "";
 
 export const initialData: FormData = {
   initiales: "",
