@@ -223,6 +223,42 @@ func TestHandleGenererDevis_ValidPDF(t *testing.T) {
 	}
 }
 
+func TestHandleGenererDevis_AllFieldsXLSX(t *testing.T) {
+	body := `{"nom":"Dupont","prenom":"Jean","civilite":"M","nomNaissance":"Martin","dateNaissance":"12/03/1950","dateDeces":"28/06/2026","heureDeces":"14h30","villeDeces":"Nanterre","codePostal":"92000","dateAdmission":"01/07/2026","heureAdmission":"09h00","dateDepart":"03/07/2026","heureDepart":"10h00","operateur":"Pompes Funèbres Générales de Nanterre","dateCommande":"01/07/2026","tailleDefunt":"175","epaulement":"45","coudeACoude":"52","epaisseur":"25","initiales":"JD","paiementChequeDepart":true,"tresGrand":true,"arriveeNuit":true,"prestations":{"704NTR":2}}`
+	req := httptest.NewRequest(http.MethodPost, "/api/devis?format=xlsx", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	handleGenererDevis(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleGenererDevis_LongOperateurXLSX(t *testing.T) {
+	body := `{"nom":"` + strings.Repeat("A", 100) + `","prenom":"` + strings.Repeat("B", 100) + `","civilite":"Mme","dateNaissance":"01/01/1940","dateDeces":"01/01/2026","heureDeces":"08h00","villeDeces":"Paris","codePostal":"75001","operateur":"` + strings.Repeat("Op ", 50) + `","dateCommande":"02/01/2026","prestations":{"704NTR":1}}`
+	req := httptest.NewRequest(http.MethodPost, "/api/devis?format=xlsx", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	handleGenererDevis(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleGenererDevis_CiviliteMonsieur(t *testing.T) {
+	body := `{"nom":"Test","prenom":"User","civilite":"Monsieur","dateNaissance":"","dateDeces":"","heureDeces":"","villeDeces":"","codePostal":"","operateur":"","dateCommande":"","prestations":{"704NTR":1}}`
+	req := httptest.NewRequest(http.MethodPost, "/api/devis?format=xlsx", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	handleGenererDevis(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d, body: %s", w.Code, w.Body.String())
+	}
+}
+
 func TestErrBadRequest(t *testing.T) {
 	err := errBadRequest("some error")
 	if err.Error() != "some error" {
