@@ -32,7 +32,11 @@ export function SubmitBar({
         >
           Ouvrir Outlook
         </button>
-        <button className="generate-button" disabled={isSubmitting} type="submit">
+        <button
+          className="generate-button"
+          disabled={isSubmitting}
+          type="submit"
+        >
           {isSubmitting ? "Génération en cours…" : "Générer le devis"}
           <ArrowRightIcon />
         </button>
