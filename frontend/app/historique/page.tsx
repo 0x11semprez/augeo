@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import {
   deleteDevis,
   fetchDevisList,
@@ -11,36 +11,36 @@ import {
 } from "../lib/api";
 import { formatEuros } from "../lib/format";
 
+const pageSize = 20;
+
 export default function HistoriquePage() {
   const [records, setRecords] = useState<DevisRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
-  const pageSize = 20;
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetchDevisList(pageSize, page * pageSize);
-      setRecords(res.data ?? []);
-      setTotal(res.total);
-    } catch {
-      setRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [page]);
+  const [version, bump] = useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    fetchDevisList(pageSize, page * pageSize).then((res) => {
+      if (cancelled) return;
+      setRecords(res.data ?? []);
+      setTotal(res.total);
+      setLoading(false);
+    }).catch(() => {
+      if (cancelled) return;
+      setRecords([]);
+      setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [page, version]);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Supprimer ce devis ?")) return;
     try {
       await deleteDevis(id);
-      load();
+      bump();
     } catch {
       alert("Erreur lors de la suppression.");
     }

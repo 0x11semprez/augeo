@@ -13,7 +13,6 @@ package main
 import (
 	"encoding/json"
 	"flag"
-	"io"
 	"log"
 	"net/http"
 	"os"
@@ -33,8 +32,6 @@ var (
 	templatePath   = flag.String("template", "./template/devis_template.xlsx", "path to the template workbook")
 	operateursPath = flag.String("operateurs", "./data/operateurs.xlsx", "path to the funeral operators workbook")
 	workDir        = flag.String("workdir", "./tmp", "working directory for generated files")
-	dataDir        = flag.String("datadir", "./data/devis", "directory for persistent PDF storage")
-	dbPath         = flag.String("db", "./data/devis.db", "path to the SQLite database")
 )
 
 var store *storage.Store
@@ -49,12 +46,18 @@ func main() {
 		log.Fatalf("could not create working directory: %v", err)
 	}
 
-	var err error
-	store, err = storage.New(*dbPath, *dataDir)
-	if err != nil {
-		log.Fatalf("could not open database: %v", err)
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL != "" {
+		var err error
+		store, err = storage.New(dbURL)
+		if err != nil {
+			log.Fatalf("could not connect to database: %v", err)
+		}
+		defer store.Close()
+		log.Println("connected to PostgreSQL database")
+	} else {
+		log.Println("DATABASE_URL not set, devis history disabled")
 	}
-	defer store.Close()
 
 	operateurs, err := devis.ListerOperateurs(*operateursPath)
 	if err != nil {
@@ -151,31 +154,31 @@ func handleGenererDevis(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not convert to PDF: "+err.Error())
 		return
 	}
+	defer func() { _ = os.Remove(pdfPath) }()
 
-	total := readTotalFromXLSX(xlsxPath)
-
-	pdfFileName := id + ".pdf"
-	persistedPath := store.PDFPath(pdfFileName)
-	if copyErr := copyFile(pdfPath, persistedPath); copyErr != nil {
-		log.Printf("warning: could not persist PDF: %v", copyErr)
-	} else {
-		record := storage.DevisRecord{
-			ID:         id,
-			Nom:        d.Nom,
-			Prenom:     d.Prenom,
-			Civilite:   d.Civilite,
-			Operateur:  d.Operateur,
-			VilleDeces: d.VilleDeces,
-			CodePostal: d.CodePostal,
-			Montant:    total,
-			CreatedAt:  time.Now(),
-			PDFPath:    pdfFileName,
-		}
-		if insertErr := store.Insert(record); insertErr != nil {
-			log.Printf("warning: could not save devis record: %v", insertErr)
+	if store != nil {
+		pdfBytes, readErr := os.ReadFile(pdfPath)
+		if readErr != nil {
+			log.Printf("warning: could not read PDF for storage: %v", readErr)
+		} else {
+			total := readTotalFromXLSX(xlsxPath)
+			record := storage.DevisRecord{
+				ID:         id,
+				Nom:        d.Nom,
+				Prenom:     d.Prenom,
+				Civilite:   d.Civilite,
+				Operateur:  d.Operateur,
+				VilleDeces: d.VilleDeces,
+				CodePostal: d.CodePostal,
+				Montant:    total,
+				CreatedAt:  time.Now(),
+				PDFData:    pdfBytes,
+			}
+			if insertErr := store.Insert(record); insertErr != nil {
+				log.Printf("warning: could not save devis record: %v", insertErr)
+			}
 		}
 	}
-	defer func() { _ = os.Remove(pdfPath) }()
 
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+fileName+`.pdf"`)
@@ -183,7 +186,18 @@ func handleGenererDevis(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, pdfPath)
 }
 
+func requireStore(w http.ResponseWriter) bool {
+	if store == nil {
+		writeError(w, http.StatusServiceUnavailable, "database not configured")
+		return false
+	}
+	return true
+}
+
 func handleListerDevis(w http.ResponseWriter, r *http.Request) {
+	if !requireStore(w) {
+		return
+	}
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
 	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
 
@@ -206,26 +220,27 @@ func handleListerDevis(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleGetDevisPDF(w http.ResponseWriter, r *http.Request) {
+	if !requireStore(w) {
+		return
+	}
 	id := r.PathValue("id")
-	record, err := store.Get(id)
+	pdfData, nom, prenom, err := store.GetPDF(id)
 	if err != nil {
 		writeError(w, http.StatusNotFound, "devis not found")
 		return
 	}
 
-	pdfPath := store.PDFPath(record.PDFPath)
-	if _, err := os.Stat(pdfPath); err != nil {
-		writeError(w, http.StatusNotFound, "PDF file not found")
-		return
-	}
-
-	fileName := "devis_" + safe(record.Nom) + "_" + safe(record.Prenom) + ".pdf"
+	fileName := "devis_" + safe(nom) + "_" + safe(prenom) + ".pdf"
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+fileName+`"`)
-	http.ServeFile(w, r, pdfPath)
+	w.Header().Set("Content-Length", strconv.Itoa(len(pdfData)))
+	w.Write(pdfData)
 }
 
 func handleDeleteDevis(w http.ResponseWriter, r *http.Request) {
+	if !requireStore(w) {
+		return
+	}
 	id := r.PathValue("id")
 	if err := store.Delete(id); err != nil {
 		writeError(w, http.StatusNotFound, "devis not found")
@@ -290,23 +305,4 @@ func readTotalFromXLSX(xlsxPath string) float64 {
 	return total
 }
 
-func copyFile(src, dst string) error {
-	in, err := os.Open(src)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
 
-	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-		return err
-	}
-
-	out, err := os.Create(dst)
-	if err != nil {
-		return err
-	}
-	defer out.Close()
-
-	_, err = io.Copy(out, in)
-	return err
-}

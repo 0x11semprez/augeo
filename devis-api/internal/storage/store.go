@@ -2,12 +2,10 @@ package storage
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/jmoiron/sqlx"
-	_ "modernc.org/sqlite"
+	_ "github.com/lib/pq"
 )
 
 type DevisRecord struct {
@@ -20,35 +18,33 @@ type DevisRecord struct {
 	CodePostal string    `db:"code_postal" json:"codePostal"`
 	Montant    float64   `db:"montant" json:"montant"`
 	CreatedAt  time.Time `db:"created_at" json:"createdAt"`
-	PDFPath    string    `db:"pdf_path" json:"-"`
+	PDFData    []byte    `db:"pdf_data" json:"-"`
 }
 
 type Store struct {
-	db     *sqlx.DB
-	pdfDir string
+	db *sqlx.DB
 }
 
-func New(dbPath, pdfDir string) (*Store, error) {
-	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
-		return nil, fmt.Errorf("creating db directory: %w", err)
-	}
-	if err := os.MkdirAll(pdfDir, 0o755); err != nil {
-		return nil, fmt.Errorf("creating pdf directory: %w", err)
-	}
-
-	db, err := sqlx.Open("sqlite", dbPath+"?_journal_mode=WAL&_busy_timeout=5000")
+func New(databaseURL string) (*Store, error) {
+	db, err := sqlx.Open("postgres", databaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("opening database: %w", err)
 	}
 
-	db.SetMaxOpenConns(1)
+	db.SetMaxOpenConns(10)
+	db.SetMaxIdleConns(5)
+
+	if err := db.Ping(); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("connecting to database: %w", err)
+	}
 
 	if err := migrate(db); err != nil {
 		db.Close()
 		return nil, err
 	}
 
-	return &Store{db: db, pdfDir: pdfDir}, nil
+	return &Store{db: db}, nil
 }
 
 func migrate(db *sqlx.DB) error {
@@ -60,9 +56,9 @@ func migrate(db *sqlx.DB) error {
 		operateur   TEXT NOT NULL DEFAULT '',
 		ville_deces TEXT NOT NULL DEFAULT '',
 		code_postal TEXT NOT NULL DEFAULT '',
-		montant     REAL NOT NULL DEFAULT 0,
-		created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-		pdf_path    TEXT NOT NULL
+		montant     DOUBLE PRECISION NOT NULL DEFAULT 0,
+		created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+		pdf_data    BYTEA NOT NULL
 	)`)
 	if err != nil {
 		return fmt.Errorf("running migration: %w", err)
@@ -71,8 +67,9 @@ func migrate(db *sqlx.DB) error {
 }
 
 func (s *Store) Insert(r DevisRecord) error {
-	_, err := s.db.NamedExec(`INSERT INTO devis (id, nom, prenom, civilite, operateur, ville_deces, code_postal, montant, created_at, pdf_path)
-		VALUES (:id, :nom, :prenom, :civilite, :operateur, :ville_deces, :code_postal, :montant, :created_at, :pdf_path)`, r)
+	_, err := s.db.Exec(`INSERT INTO devis (id, nom, prenom, civilite, operateur, ville_deces, code_postal, montant, created_at, pdf_data)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+		r.ID, r.Nom, r.Prenom, r.Civilite, r.Operateur, r.VilleDeces, r.CodePostal, r.Montant, r.CreatedAt, r.PDFData)
 	return err
 }
 
@@ -84,31 +81,33 @@ func (s *Store) List(limit, offset int) ([]DevisRecord, error) {
 		limit = 200
 	}
 	var records []DevisRecord
-	err := s.db.Select(&records, `SELECT * FROM devis ORDER BY created_at DESC LIMIT ? OFFSET ?`, limit, offset)
+	err := s.db.Select(&records, `SELECT id, nom, prenom, civilite, operateur, ville_deces, code_postal, montant, created_at FROM devis ORDER BY created_at DESC LIMIT $1 OFFSET $2`, limit, offset)
 	return records, err
 }
 
-func (s *Store) Get(id string) (*DevisRecord, error) {
-	var r DevisRecord
-	err := s.db.Get(&r, `SELECT * FROM devis WHERE id = ?`, id)
-	if err != nil {
-		return nil, err
+func (s *Store) GetPDF(id string) ([]byte, string, string, error) {
+	var r struct {
+		Nom     string `db:"nom"`
+		Prenom  string `db:"prenom"`
+		PDFData []byte `db:"pdf_data"`
 	}
-	return &r, nil
+	err := s.db.Get(&r, `SELECT nom, prenom, pdf_data FROM devis WHERE id = $1`, id)
+	if err != nil {
+		return nil, "", "", err
+	}
+	return r.PDFData, r.Nom, r.Prenom, nil
 }
 
 func (s *Store) Delete(id string) error {
-	r, err := s.Get(id)
+	res, err := s.db.Exec(`DELETE FROM devis WHERE id = $1`, id)
 	if err != nil {
 		return err
 	}
-	_ = os.Remove(filepath.Join(s.pdfDir, r.PDFPath))
-	_, err = s.db.Exec(`DELETE FROM devis WHERE id = ?`, id)
-	return err
-}
-
-func (s *Store) PDFPath(filename string) string {
-	return filepath.Join(s.pdfDir, filename)
+	rows, _ := res.RowsAffected()
+	if rows == 0 {
+		return fmt.Errorf("not found")
+	}
+	return nil
 }
 
 func (s *Store) Count() (int, error) {

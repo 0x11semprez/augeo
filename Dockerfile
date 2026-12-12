@@ -36,7 +36,7 @@ WORKDIR /app
 COPY --from=go-builder /devis-api ./devis-api
 COPY devis-api/template/ ./template/
 COPY devis-api/data/ ./data/
-RUN mkdir -p ./tmp ./data/devis
+RUN mkdir -p ./tmp
 
 # Next.js standalone output
 COPY --from=next-builder /build/.next/standalone ./frontend/
