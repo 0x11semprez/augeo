@@ -86,9 +86,7 @@ describe("useReferenceData", () => {
 
     renderHook(() => useReferenceData("92000", onSingleVille));
 
-    await waitFor(() =>
-      expect(onSingleVille).toHaveBeenCalledWith("Nanterre"),
-    );
+    await waitFor(() => expect(onSingleVille).toHaveBeenCalledWith("Nanterre"));
   });
 
   it("does not fetch villes for invalid code", () => {
@@ -108,8 +106,7 @@ describe("useReferenceData", () => {
 
     const onSingleVille = vi.fn();
     const { result, rerender } = renderHook(
-      ({ code }: { code: string }) =>
-        useReferenceData(code, onSingleVille),
+      ({ code }: { code: string }) => useReferenceData(code, onSingleVille),
       { initialProps: { code: "92000" } },
     );
 

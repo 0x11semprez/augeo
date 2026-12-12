@@ -11,12 +11,14 @@ vi.mock("next/image", () => ({
 }));
 
 vi.mock("../lib/api", () => ({
-  fetchPrestations: vi.fn().mockResolvedValue([
-    { Code: "P01", Libelle: "Transport", PrixTTC: 150 },
-  ]),
-  fetchOperateurs: vi.fn().mockResolvedValue([
-    { nom: "Martin", email: "m@test.fr", telephone: "01" },
-  ]),
+  fetchPrestations: vi
+    .fn()
+    .mockResolvedValue([{ Code: "P01", Libelle: "Transport", PrixTTC: 150 }]),
+  fetchOperateurs: vi
+    .fn()
+    .mockResolvedValue([
+      { nom: "Martin", email: "m@test.fr", telephone: "01" },
+    ]),
   fetchVilles: vi.fn().mockResolvedValue(["Nanterre"]),
 }));
 

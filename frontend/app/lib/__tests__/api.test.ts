@@ -20,10 +20,15 @@ afterEach(() => {
 describe("fetchPrestations", () => {
   it("returns prestations on success", async () => {
     const data = [{ Code: "P01", Libelle: "Test", PrixTTC: 100 }];
-    mockFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve(data) });
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(data),
+    });
     const result = await fetchPrestations();
     expect(result).toEqual(data);
-    expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining("/api/prestations"));
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining("/api/prestations"),
+    );
   });
 
   it("throws on failure", async () => {
@@ -35,7 +40,10 @@ describe("fetchPrestations", () => {
 describe("fetchOperateurs", () => {
   it("returns operateurs on success", async () => {
     const data = [{ nom: "Martin", email: "m@test.fr", telephone: "01" }];
-    mockFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve(data) });
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(data),
+    });
     const result = await fetchOperateurs();
     expect(result).toEqual(data);
   });
@@ -94,14 +102,20 @@ describe("fetchDevisPdf", () => {
 
   it("returns a blob on success", async () => {
     const blob = new Blob(["pdf"], { type: "application/pdf" });
-    mockFetch.mockResolvedValue({ ok: true, blob: () => Promise.resolve(blob) });
+    mockFetch.mockResolvedValue({
+      ok: true,
+      blob: () => Promise.resolve(blob),
+    });
     const result = await fetchDevisPdf(formData, { PRE01: 1 });
     expect(result).toBeInstanceOf(Blob);
   });
 
   it("sends dates in French format", async () => {
     const blob = new Blob(["pdf"]);
-    mockFetch.mockResolvedValue({ ok: true, blob: () => Promise.resolve(blob) });
+    mockFetch.mockResolvedValue({
+      ok: true,
+      blob: () => Promise.resolve(blob),
+    });
     await fetchDevisPdf(formData, { PRE01: 1 });
     const body = JSON.parse(mockFetch.mock.calls[0][1].body);
     expect(body.dateNaissance).toBe("24/05/1990");

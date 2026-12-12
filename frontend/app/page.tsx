@@ -43,7 +43,8 @@ export default function Home() {
   const [activeRubrique, setActiveRubrique] = useState(0);
 
   useEffect(() => {
-    if (prestationsError) setStatus({ type: "error", message: prestationsError });
+    if (prestationsError)
+      setStatus({ type: "error", message: prestationsError });
   }, [prestationsError, setStatus]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -65,8 +66,8 @@ export default function Home() {
 
     const normalized = data.operateur.trim().toLowerCase();
     const email =
-      operateurs.find((o) => o.nom.trim().toLowerCase() === normalized)?.email ??
-      "";
+      operateurs.find((o) => o.nom.trim().toLowerCase() === normalized)
+        ?.email ?? "";
 
     window.open(buildOutlookComposeUrl(subject, email), "_blank");
     setStatus({
@@ -114,7 +115,10 @@ export default function Home() {
               onChange={(value) => updateField("initiales", value)}
             />
 
-            <RubriqueTabs active={activeRubrique} onSelect={setActiveRubrique} />
+            <RubriqueTabs
+              active={activeRubrique}
+              onSelect={setActiveRubrique}
+            />
 
             <div className="rubrique-viewport">
               <div

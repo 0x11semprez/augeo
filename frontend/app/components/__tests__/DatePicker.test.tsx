@@ -16,9 +16,7 @@ describe("DatePicker", () => {
   });
 
   it("renders with empty value", () => {
-    render(
-      <DatePicker value="" label="Date test" onValueChange={vi.fn()} />,
-    );
+    render(<DatePicker value="" label="Date test" onValueChange={vi.fn()} />);
     expect(screen.getByPlaceholderText("JJ/MM/AAAA")).toBeInTheDocument();
   });
 
@@ -79,9 +77,7 @@ describe("DatePicker", () => {
   });
 
   it("sets invalid message on blur with partial input", async () => {
-    render(
-      <DatePicker value="" label="Date test" onValueChange={vi.fn()} />,
-    );
+    render(<DatePicker value="" label="Date test" onValueChange={vi.fn()} />);
     const input = screen.getByPlaceholderText("JJ/MM/AAAA") as HTMLInputElement;
     await userEvent.type(input, "150");
     await userEvent.tab();
@@ -89,9 +85,7 @@ describe("DatePicker", () => {
   });
 
   it("clears validity on blur with empty input", async () => {
-    render(
-      <DatePicker value="" label="Date test" onValueChange={vi.fn()} />,
-    );
+    render(<DatePicker value="" label="Date test" onValueChange={vi.fn()} />);
     const input = screen.getByPlaceholderText("JJ/MM/AAAA") as HTMLInputElement;
     await userEvent.click(input);
     await userEvent.tab();
@@ -99,9 +93,7 @@ describe("DatePicker", () => {
   });
 
   it("toggles calendar popover", async () => {
-    render(
-      <DatePicker value="" label="Date test" onValueChange={vi.fn()} />,
-    );
+    render(<DatePicker value="" label="Date test" onValueChange={vi.fn()} />);
     const toggle = screen.getByRole("button", {
       name: /ouvrir le calendrier/i,
     });
@@ -151,9 +143,7 @@ describe("DatePicker", () => {
   });
 
   it("closes calendar on Escape", async () => {
-    render(
-      <DatePicker value="" label="Date test" onValueChange={vi.fn()} />,
-    );
+    render(<DatePicker value="" label="Date test" onValueChange={vi.fn()} />);
     await userEvent.click(
       screen.getByRole("button", { name: /ouvrir le calendrier/i }),
     );
@@ -197,9 +187,7 @@ describe("DatePicker", () => {
   });
 
   it("validates on blur with invalid date", async () => {
-    render(
-      <DatePicker value="" label="Date test" onValueChange={vi.fn()} />,
-    );
+    render(<DatePicker value="" label="Date test" onValueChange={vi.fn()} />);
     const input = screen.getByPlaceholderText("JJ/MM/AAAA") as HTMLInputElement;
     await userEvent.type(input, "31022024");
     await userEvent.tab();

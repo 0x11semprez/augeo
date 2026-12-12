@@ -86,9 +86,7 @@ describe("PrestationsSection", () => {
         onToggle={onToggle}
       />,
     );
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /transport/i }),
-    );
+    await userEvent.click(screen.getByRole("checkbox", { name: /transport/i }));
     expect(onToggle).toHaveBeenCalledWith("P01");
   });
 });

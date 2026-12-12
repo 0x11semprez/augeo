@@ -46,13 +46,16 @@ export function useDevisForm() {
   }, []);
 
   const toggleMention = useCallback(
-    (field: "paiementChequeDepart" | "tresGrand" | "arriveeNuit", on: boolean) =>
-      setData((current) => ({ ...current, [field]: on })),
+    (
+      field: "paiementChequeDepart" | "tresGrand" | "arriveeNuit",
+      on: boolean,
+    ) => setData((current) => ({ ...current, [field]: on })),
     [],
   );
 
   const setVilleDeces = useCallback(
-    (ville: string) => setData((current) => ({ ...current, villeDeces: ville })),
+    (ville: string) =>
+      setData((current) => ({ ...current, villeDeces: ville })),
     [],
   );
 

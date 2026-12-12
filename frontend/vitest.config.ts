@@ -10,11 +10,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["app/**/*.{ts,tsx}"],
-      exclude: [
-        "app/**/*.test.{ts,tsx}",
-        "app/layout.tsx",
-        "app/globals.css",
-      ],
+      exclude: ["app/**/*.test.{ts,tsx}", "app/layout.tsx", "app/globals.css"],
       thresholds: {
         statements: 80,
         branches: 80,

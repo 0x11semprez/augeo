@@ -42,7 +42,11 @@ describe("SubmitBar", () => {
   it("calls onNouveauDevis when clicked", async () => {
     const onNouveauDevis = vi.fn();
     render(
-      <SubmitBar {...defaultProps} canStartOver onNouveauDevis={onNouveauDevis} />,
+      <SubmitBar
+        {...defaultProps}
+        canStartOver
+        onNouveauDevis={onNouveauDevis}
+      />,
     );
     await userEvent.click(
       screen.getByRole("button", { name: /nouveau devis/i }),
@@ -52,9 +56,7 @@ describe("SubmitBar", () => {
 
   it("calls onOuvrirOutlook when clicked", async () => {
     const onOuvrirOutlook = vi.fn();
-    render(
-      <SubmitBar {...defaultProps} onOuvrirOutlook={onOuvrirOutlook} />,
-    );
+    render(<SubmitBar {...defaultProps} onOuvrirOutlook={onOuvrirOutlook} />);
     await userEvent.click(
       screen.getByRole("button", { name: /ouvrir outlook/i }),
     );
