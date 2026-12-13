@@ -89,11 +89,7 @@ export default function Home() {
           height={62}
           priority
         />
-        <Link
-          href="/historique"
-          className="secondary-button"
-          style={{ marginLeft: "auto" }}
-        >
+        <Link href="/historique" className="secondary-button">
           Historique
         </Link>
       </header>

@@ -62,7 +62,7 @@ export default function HistoriquePage() {
     <div className="app-shell">
       <header className="site-header">
         <Link href="/">
-          <Image src="/logo.png" alt="MF Nanterre" width={150} height={38} />
+          <Image src="/ogf-logo-black.png" alt="OGF" width={120} height={62} />
         </Link>
       </header>
 
@@ -79,139 +79,54 @@ export default function HistoriquePage() {
           </div>
 
           <div className="form-card">
-            <div style={{ marginBottom: 20 }}>
-              <input
-                type="text"
-                placeholder="Rechercher par nom, prénom ou opérateur..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                style={{
-                  width: "100%",
-                  height: 47,
-                  padding: "0 14px",
-                  border: "1px solid #dce1e9",
-                  borderRadius: 7,
-                  fontSize: 15,
-                  outline: "none",
-                }}
-              />
-            </div>
+            <input
+              type="text"
+              className="historique-search"
+              placeholder="Rechercher par nom, prénom ou opérateur..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
 
             {loading ? (
               <div className="loading">Chargement...</div>
             ) : filtered.length === 0 ? (
               <div className="empty-state">Aucun devis trouvé.</div>
             ) : (
-              <table
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  fontSize: 14,
-                }}
-              >
+              <table className="historique-table">
                 <thead>
-                  <tr
-                    style={{
-                      borderBottom: "2px solid var(--line)",
-                      textAlign: "left",
-                    }}
-                  >
-                    <th style={{ padding: "10px 8px", fontWeight: 700 }}>
-                      Date
-                    </th>
-                    <th style={{ padding: "10px 8px", fontWeight: 700 }}>
-                      Nom
-                    </th>
-                    <th style={{ padding: "10px 8px", fontWeight: 700 }}>
-                      Prénom
-                    </th>
-                    <th style={{ padding: "10px 8px", fontWeight: 700 }}>
-                      Opérateur
-                    </th>
-                    <th
-                      style={{
-                        padding: "10px 8px",
-                        fontWeight: 700,
-                        textAlign: "right",
-                      }}
-                    >
-                      Montant
-                    </th>
-                    <th
-                      style={{
-                        padding: "10px 8px",
-                        fontWeight: 700,
-                        textAlign: "right",
-                      }}
-                    >
-                      Actions
-                    </th>
+                  <tr>
+                    <th>Date</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Opérateur</th>
+                    <th className="align-right">Montant</th>
+                    <th className="align-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((r) => (
-                    <tr
-                      key={r.id}
-                      style={{ borderBottom: "1px solid var(--line)" }}
-                    >
-                      <td style={{ padding: "12px 8px", whiteSpace: "nowrap" }}>
+                    <tr key={r.id}>
+                      <td className="cell-date">
                         {new Date(r.createdAt).toLocaleDateString("fr-FR")}
                       </td>
-                      <td style={{ padding: "12px 8px", fontWeight: 600 }}>
-                        {r.nom}
-                      </td>
-                      <td style={{ padding: "12px 8px" }}>{r.prenom}</td>
-                      <td
-                        style={{
-                          padding: "12px 8px",
-                          color: "var(--muted)",
-                          maxWidth: 200,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {r.operateur}
-                      </td>
-                      <td
-                        style={{
-                          padding: "12px 8px",
-                          textAlign: "right",
-                          fontWeight: 700,
-                        }}
-                      >
+                      <td className="cell-nom">{r.nom}</td>
+                      <td>{r.prenom}</td>
+                      <td className="cell-operateur">{r.operateur}</td>
+                      <td className="cell-montant">
                         {formatEuros(r.montant)}
                       </td>
-                      <td
-                        style={{
-                          padding: "12px 8px",
-                          textAlign: "right",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
+                      <td className="cell-actions">
                         <a
                           href={getDevisPdfUrl(r.id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{
-                            color: "var(--accent)",
-                            fontWeight: 600,
-                            textDecoration: "none",
-                            marginRight: 12,
-                          }}
+                          className="action-pdf"
                         >
                           PDF
                         </a>
                         <button
                           onClick={() => handleDelete(r.id)}
-                          style={{
-                            border: "none",
-                            background: "none",
-                            color: "#b4443d",
-                            fontWeight: 600,
-                            cursor: "pointer",
-                            fontSize: 13,
-                          }}
+                          className="action-delete"
                         >
                           Supprimer
                         </button>
@@ -223,14 +138,7 @@ export default function HistoriquePage() {
             )}
 
             {totalPages > 1 && (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  gap: 8,
-                  marginTop: 20,
-                }}
-              >
+              <div className="pagination">
                 <button
                   className="secondary-button"
                   disabled={page === 0}
@@ -238,14 +146,7 @@ export default function HistoriquePage() {
                 >
                   Précédent
                 </button>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    fontSize: 14,
-                    color: "var(--muted)",
-                  }}
-                >
+                <span className="pagination-info">
                   {page + 1} / {totalPages}
                 </span>
                 <button
