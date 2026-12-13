@@ -4,11 +4,11 @@
 
 :{$PORT:80} {
 	handle /api/* {
-		reverse_proxy localhost:8080
+		reverse_proxy localhost:8081
 	}
 
 	handle /healthz {
-		reverse_proxy localhost:8080
+		reverse_proxy localhost:8081
 	}
 
 	handle {
