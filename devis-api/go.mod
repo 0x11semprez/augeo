@@ -1,6 +1,6 @@
 module devis-api
 
-go 1.26.0
+go 1.25.0
 
 replace golang.org/x/crypto => github.com/golang/crypto v0.28.0
 
