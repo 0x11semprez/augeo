@@ -23,17 +23,21 @@ export default function HistoriquePage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchDevisList(pageSize, page * pageSize).then((res) => {
-      if (cancelled) return;
-      setRecords(res.data ?? []);
-      setTotal(res.total);
-      setLoading(false);
-    }).catch(() => {
-      if (cancelled) return;
-      setRecords([]);
-      setLoading(false);
-    });
-    return () => { cancelled = true; };
+    fetchDevisList(pageSize, page * pageSize)
+      .then((res) => {
+        if (cancelled) return;
+        setRecords(res.data ?? []);
+        setTotal(res.total);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setRecords([]);
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [page, version]);
 
   const handleDelete = async (id: string) => {
@@ -71,7 +75,9 @@ export default function HistoriquePage() {
           <div className="page-intro">
             <div>
               <h1>Historique des devis</h1>
-              <p>{total} devis enregistré{total !== 1 ? "s" : ""}</p>
+              <p>
+                {total} devis enregistré{total !== 1 ? "s" : ""}
+              </p>
             </div>
             <Link href="/" className="secondary-button">
               Nouveau devis
@@ -112,9 +118,7 @@ export default function HistoriquePage() {
                       <td className="cell-nom">{r.nom}</td>
                       <td>{r.prenom}</td>
                       <td className="cell-operateur">{r.operateur}</td>
-                      <td className="cell-montant">
-                        {formatEuros(r.montant)}
-                      </td>
+                      <td className="cell-montant">{formatEuros(r.montant)}</td>
                       <td className="cell-actions">
                         <a
                           href={getDevisPdfUrl(r.id)}

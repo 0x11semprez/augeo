@@ -27,7 +27,6 @@ vi.mock("../lib/download", () => ({
   downloadBlob: vi.fn(),
 }));
 
-
 beforeEach(() => {
   vi.clearAllMocks();
 });
