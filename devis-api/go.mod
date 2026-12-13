@@ -1,6 +1,6 @@
 module devis-api
 
-go 1.22.2
+go 1.25.0
 
 replace golang.org/x/crypto => github.com/golang/crypto v0.28.0
 
@@ -10,6 +10,8 @@ replace golang.org/x/text => github.com/golang/text v0.19.0
 
 require (
 	github.com/google/uuid v1.6.0
+	github.com/jmoiron/sqlx v1.4.0
+	github.com/lib/pq v1.12.3
 	github.com/xuri/excelize/v2 v2.9.0
 )
 

@@ -93,7 +93,7 @@ func TestWithCORS(t *testing.T) {
 		if w.Header().Get("Access-Control-Allow-Origin") != "*" {
 			t.Fatal("missing CORS header")
 		}
-		if w.Header().Get("Access-Control-Allow-Methods") != "GET, POST, OPTIONS" {
+		if w.Header().Get("Access-Control-Allow-Methods") != "GET, POST, DELETE, OPTIONS" {
 			t.Fatal("wrong Allow-Methods")
 		}
 	})

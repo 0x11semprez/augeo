@@ -1,5 +1,5 @@
 # ── Stage 1: Build Go API ─────────────────────────────────────────────
-FROM golang:1.22-bookworm AS go-builder
+FROM golang:1.25-bookworm AS go-builder
 
 WORKDIR /build
 COPY devis-api/go.mod devis-api/go.sum ./

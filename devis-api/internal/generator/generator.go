@@ -918,6 +918,11 @@ func listPrestations(f *excelize.File) ([]devis.PrestationLigne, error) {
 	return lignes, nil
 }
 
+// OpenForReading opens a generated xlsx file for read-only access.
+func OpenForReading(path string) (*excelize.File, error) {
+	return excelize.OpenFile(path)
+}
+
 // ListerPrestationsDisponibles is exposed for the API: lets the frontend
 // dynamically fetch the list of prestations (code, label, price) as defined
 // in the template, without duplicating that information client-side.
