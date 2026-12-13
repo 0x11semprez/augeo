@@ -53,7 +53,7 @@ func main() {
 		if err != nil {
 			log.Fatalf("could not connect to database: %v", err)
 		}
-		defer store.Close()
+		defer func() { _ = store.Close() }()
 		log.Println("connected to PostgreSQL database")
 	} else {
 		log.Println("DATABASE_URL not set, devis history disabled")
@@ -234,7 +234,7 @@ func handleGetDevisPDF(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+fileName+`"`)
 	w.Header().Set("Content-Length", strconv.Itoa(len(pdfData)))
-	w.Write(pdfData)
+	_, _ = w.Write(pdfData)
 }
 
 func handleDeleteDevis(w http.ResponseWriter, r *http.Request) {
@@ -296,7 +296,7 @@ func readTotalFromXLSX(xlsxPath string) float64 {
 	if err != nil {
 		return 0
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	val, err := f.GetCellValue(generator.SheetName, "G26")
 	if err != nil {
 		return 0

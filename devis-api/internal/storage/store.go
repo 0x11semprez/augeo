@@ -35,12 +35,12 @@ func New(databaseURL string) (*Store, error) {
 	db.SetMaxIdleConns(5)
 
 	if err := db.Ping(); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, fmt.Errorf("connecting to database: %w", err)
 	}
 
 	if err := migrate(db); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, err
 	}
 
