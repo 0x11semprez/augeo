@@ -296,6 +296,10 @@ select {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
