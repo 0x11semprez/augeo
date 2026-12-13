@@ -49,6 +49,11 @@ select {
   margin-left: auto;
   white-space: nowrap;
   flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
 }
 .workspace {
   flex: 1;
@@ -74,6 +79,13 @@ select {
   margin: 9px 0 0;
   font-size: 16px;
   color: var(--muted);
+}
+.page-intro .secondary-button {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
 }
 .form-card {
   background: var(--surface);
